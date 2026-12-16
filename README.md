@@ -6,8 +6,8 @@ A Turkish-language portfolio with an English CV, project walkthroughs and an int
 
 ## Review the engineering work
 
-- [Angular components](dashboard/main.ts) filter conversations, calculate ratings and classify Turkish messages with a small Naive Bayes baseline.
-- [ASP.NET Core](dashboard/Server/Program.cs) serves eight synthetic records from an in-memory SQLite database for local development.
+- [Angular components](dashboard/main.ts) filter conversations, calculate ratings and [classify Turkish messages](dashboard/model.ts) with a small Naive Bayes baseline.
+- [ASP.NET Core](dashboard/Server/Program.cs) serves 36 synthetic records from an in-memory SQLite database for local development.
 - [Vercel function](api/conversations.js) exposes the same data contract in the hosted demo.
 - [Hotel Management](hotel-management.html) and [VisionAI](vision-ai.html) include screenshots and a video walkthrough.
 

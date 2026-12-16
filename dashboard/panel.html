@@ -1,0 +1,96 @@
+<header><div class="wrap top">
+ <a class="brand" href="./"><ico name="AudioLines"/>Conversation<span>AI</span></a>
+ <nav><button [class.current]="overview()" (click)="show(true)"><ico name="LayoutDashboard"/>Genel bakış</button>
+ <button [class.current]="!overview()" (click)="show(false)"><ico name="MessagesSquare"/>Görüşmeler</button></nav>
+ <div class="tools"><button aria-label="Demo hakkında" (click)="help.showModal()"><ico name="CircleHelp"/></button>
+ <a class="portfolio" href="/"><b>ÖK</b> <span>Öykü Kaya</span><ico name="ExternalLink"/></a></div>
+</div></header>
+<main class="wrap">
+ @let f=filters(); @let m=metrics();
+ <div class="title">
+  <div><h1>{{overview()?'Genel bakış':'Görüşmeler'}}</h1><p>Müşteri deneyimi <span class="dot">·</span> <button class="demo" (click)="help.showModal()">Örnek veri</button></p></div>
+  <div class="actions">
+   <label class="select"><ico name="CalendarDays"/><select aria-label="Tarih aralığı" [value]="f.period" (change)="filter({period:+$any($event.target).value,day:0})"><option value="14">1–14 Ara 2026</option><option value="7">8–14 Ara 2026</option></select><ico name="ChevronDown"/></label>
+   <button class="primary" [disabled]="!m.n" (click)="download()"><ico name="Download"/>CSV indir</button>
+  </div>
+ </div>
+ @if(warning()){<p role="alert">Tarayıcı depolaması kullanılamıyor. Değişiklikler sayfa yenilendiğinde kaybolabilir.</p>}
+ @if(loading()){<div class="empty" role="status">Görüşmeler yükleniyor…</div>}
+ @else if(error()){<div class="empty" role="alert">Veriler alınamadı.<button class="primary" (click)="load()">Tekrar dene</button></div>}
+ @else{
+ @if(overview()){
+  <section class="metrics" aria-label="Filtrelenmiş sonuçlar">
+   <summary-card icon="MessagesSquare" label="Toplam görüşme" [value]="m.n"/>
+   <summary-card icon="CircleCheck" label="Çözülen" [value]="m.closed" [suffix]="m.n?'%'+(m.closed*100/m.n).toFixed(0):''"/>
+   <summary-card icon="Star" label="Ortalama puan" [value]="m.rating" suffix="/ 5"/>
+   <summary-card icon="Clock3" label="İlk yanıt süresi" [value]="m.time" suffix="ort."/>
+  </section>
+  <section class="charts">
+   <article><div class="heading"><h2>Günlük görüşmeler</h2><small>Aralık 2026</small></div>
+    <div class="bars">
+     @for(b of bars();track b.day){
+      <button class="bar" [disabled]="!b.count&&b.day!==f.day" [attr.aria-pressed]="f.day===b.day" [attr.aria-label]="b.day+' Aralık, '+b.count+' görüşme'" (click)="filter({day:b.day===f.day?0:b.day})">
+       <span class="column" [style.height.%]="b.height"><strong>{{b.count}}</strong></span><span class="day">{{b.day}}</span>
+      </button>
+     }
+    </div>
+   </article>
+   <article><div class="heading"><h2>Duygu dağılımı</h2><button aria-label="Analiz yöntemi" (click)="help.showModal()"><ico name="CircleHelp"/></button></div>
+    <div class="distribution">
+     <div class="ring" [style.background]="fill()"><div><strong>{{total()}}</strong>Görüşme</div></div>
+     <div class="legend">@for(d of distribution();track d.tone){
+      <button [attr.aria-pressed]="f.tone===d.tone" (click)="filter({tone:f.tone===d.tone?'':d.tone})"><i [attr.data-tone]="d.tone"></i>{{d.tone}}<b>{{d.count}}</b><small>%{{total()?(d.count*100/total()).toFixed(0):0}}</small></button>
+     }</div>
+    </div>
+   </article>
+  </section>
+ }
+ <section class="records">
+  <div class="filters">
+   <h2>Görüşme listesi <span aria-live="polite">{{m.n}}</span></h2>
+   <label class="search"><ico name="Search"/><input type="search" aria-label="Görüşme ara" placeholder="İsim, konu veya mesaj ara" [value]="f.query" (input)="filter({query:$any($event.target).value})"></label>
+   <label class="select"><select aria-label="Kanal" [value]="f.channel" (change)="filter({channel:$any($event.target).value})"><option value="">Tüm kanallar</option><option>Canlı sohbet</option><option>E-posta</option><option>Telefon</option></select><ico name="ChevronDown"/></label>
+   <label class="select"><select aria-label="Duygu" [value]="f.tone" (change)="filter({tone:$any($event.target).value})"><option value="">Tüm duygular</option><option>Olumlu</option><option>Nötr</option><option>Olumsuz</option></select><ico name="ChevronDown"/></label>
+   <label class="select"><select aria-label="Durum" [value]="f.status" (change)="filter({status:$any($event.target).value})"><option value="">Tüm durumlar</option><option>Açık</option><option>Çözüldü</option></select><ico name="ChevronDown"/></label>
+  </div>
+  @if(f.day||f.query||f.tone||f.channel||f.status||f.period!==14||changed()){
+   <div class="reset">
+    @if(f.day){<button (click)="filter({day:0})">{{f.day}} Aralık <ico name="X"/></button>}
+    <button (click)="reset()"><ico name="ListFilter"/>Filtreleri temizle</button>
+    @if(changed()){<button (click)="save({})"><ico name="RotateCcw"/>Durum değişikliklerini geri al</button>}
+   </div>
+  }
+  <div class="row labels"><span>Müşteri</span><span>Konu</span><span>Kanal</span><span>Duygu</span><span>Puan</span><span>Durum</span><span>Tarih</span></div>
+  @for(t of visibleRows();track t.id){
+   <button class="row ticket" (click)="open(t)">
+    <span class="customer"><b [attr.data-color]="t.id%4">{{t.name[0]}}{{t.name.split(' ')[1][0]}}</b>{{t.name}}</span>
+    <span class="subject">{{t.subject}}</span>
+    <span class="channel"><ico [name]="channelIcon(t.channel)"/>{{t.channel}}</span>
+    <span class="tone" [attr.data-tone]="t.tone">{{t.tone}}</span>
+    <span class="score"><ico name="Star"/>{{t.rating}}</span>
+    <span class="state" [class.done]="t.closed">{{t.closed?'Çözüldü':'Açık'}}</span>
+    <span class="date">{{t.day}} Ara, {{t.time}}</span><ico name="ChevronRight"/>
+   </button>
+  } @empty {<div class="empty"><ico name="Inbox"/>Eşleşen görüşme yok.<button class="primary" (click)="reset()">Tümünü göster</button></div>}
+  @if(m.n){<div class="pager"><span>{{m.n}} sonuç · Sayfa {{page()+1}} / {{pages()}}</span><button aria-label="Önceki sayfa" [disabled]="!page()" (click)="page.set(page()-1)"><ico name="ChevronLeft"/></button><button aria-label="Sonraki sayfa" [disabled]="page()+1>=pages()" (click)="page.set(page()+1)"><ico name="ChevronRight"/></button></div>}
+ </section>
+ }
+ <footer>ConversationAI · Öykü Kaya <a href="https://github.com/oykukaya0/oyku-portfolio/tree/main/dashboard"><ico name="Github"/>Kaynak kodu</a></footer>
+</main>
+<dialog #panel aria-label="Görüşme detayı">
+ @if(ticket();as t){
+ <div class="heading"><small>#{{t.id}} · {{t.day}} Aralık {{t.time}}</small><button aria-label="Görüşmeyi kapat" (click)="panel.close()"><ico name="X"/></button></div>
+ <h2>{{t.subject}}</h2><p>{{t.channel}} · {{t.closed?'Çözüldü':'Açık'}} · Puan {{t.rating}}/5</p>
+ <div class="bubble"><b>{{t.name}}</b>{{t.message}}</div>
+ <div class="bubble reply"><b>Destek ekibi · {{t.seconds}} sn sonra</b>{{t.reply}}</div>
+ <span class="tone" [attr.data-tone]="t.tone">{{t.tone}}</span>
+ <p>{{t.evidence.length?'Tahminde etkili kelimeler: '+t.evidence.join(', '):'Model belirgin bir işaret bulamadığı için nötr sonucu verdi.'}}</p>
+ <button class="primary" (click)="toggle(t)"><ico [name]="t.closed?'RotateCcw':'Check'"/>{{t.closed?'Yeniden aç':'Çözüldü olarak işaretle'}}</button>
+ <p>Durum değişikliği yalnızca bu tarayıcıda saklanır.</p>
+ }
+</dialog>
+<dialog #help aria-label="Demo hakkında"><div class="heading"><h2>Demo hakkında</h2><button aria-label="Bilgiyi kapat" (click)="help.close()"><ico name="X"/></button></div>
+<p>1–14 Aralık 2026 tarihli 36 görüşme kurgusaldır. Puanlar ve ilk yanıt süreleri örnek verilerdir.</p>
+<p>Gün ya da duygu seçerek listeyi daraltın. Karşılaştırma yapabilmeniz için her grafik kendi seçiminiz dışındaki filtreleri uygular. CSV tüm eşleşmeleri içerir.</p>
+<p>Küçük bir Türkçe kelime kümesiyle eğitilmiş Naive Bayes modeli müşteri mesajını sınıflandırır. Eşit skorlar nötr kabul edilir. Model olumsuzlama ve ironiyi yanlış yorumlayabilir.</p></dialog>
+

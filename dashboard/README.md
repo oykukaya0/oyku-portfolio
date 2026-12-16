@@ -1,18 +1,28 @@
-# ConversationAI
-[Try the Turkish demo](https://oyku-portfolio.vercel.app/conversation/)
+# ConversationAI | Support analytics
 
-Angular 20 and TypeScript dashboard with a ratings chart, search across customer and agent messages, sentiment filtering, empty states and retry handling. All eight records are fictional. Built with AI assistance.
+[Open the live dashboard](https://oyku-portfolio.vercel.app/conversation/) · [Portfolio](https://oyku-portfolio.vercel.app/)
+
+A Turkish-language Angular 20 dashboard for triaging customer requests. Select a day in the volume chart, narrow the list to negative messages and open a conversation. Inspect the words behind the prediction, change the resolution status or export all matching rows as CSV.
+
+## Implementation
+
+- [Angular components](main.ts) use signals and computed values to keep metrics, charts, pagination and filtered results in sync. The [template](panel.html) uses native dialogs and keyboard-operable chart controls.
+- [Domain logic](model.ts) separates Turkish text processing, filters and CSV serialization from the UI. A small Naive Bayes classifier uses curated vocabulary. It can miss negation, sarcasm and unfamiliar words. Its accuracy has not been evaluated on real customers.
+- The [hosted API](../api/conversations.js) and [local ASP.NET Core API](Server/Program.cs) share 36 fictional records. The local server uses in-memory SQLite. Status changes stay in the current browser and are never sent to a shared database.
+- Angular AOT compilation, the Angular linker and esbuild produce the static bundle in [conversation](../conversation). Fonts and icons are served locally.
 
 ## Run locally
-From this directory with Node 22.12+ and .NET 9 SDK installed, run:
-1. npm ci
-2. npm run build
-3. dotnet run --project Server --no-launch-profile --urls http://localhost:5193
 
-Open http://localhost:5193. The local ASP.NET Core API loads ../conversation/data.json into in-memory SQLite. The Vercel deployment uses ../api/conversations.js instead. Both serve GET /api/conversations as arrays of customer, subject, message, reply and rating.
+Use Node.js 24 and the .NET 9 SDK. From the repository root run
 
-## Model limits
-The three training lines in main.ts are equal-length token samples for a multinomial Naive Bayes baseline with uniform priors and add-one smoothing. Equal denominators cancel in log space. Ties and unknown messages default to neutral. Only customer text is scored. This tiny demonstration cannot reliably interpret negation, irony or unseen vocabulary. Customer scores are independent of sentiment.
+~~~sh
+cd dashboard
+npm ci
+npm test
+npm run build
+dotnet run --project Server --no-launch-profile --urls http://localhost:5193
+~~~
 
-## Checks
-The original dataset averages 3.4/5. Filtering Olumsuz returns three tickets. Searching kargo within those results leaves one ticket with a score of 2. A search for xyz clears the chart and detail.
+Open http://localhost:5193/conversation/index.html. Run the build again after editing Angular files. Commit the generated bundle alongside the source for Vercel deployment.
+
+[Tests](test.mjs) run with the Node test runner and require no browser or network.
