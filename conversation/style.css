@@ -834,3 +834,108 @@ dialog button.primary {
     flex-wrap: wrap;
   }
 }
+
+.desk {
+  font-size: 14px;
+  color: #182847;
+}
+.toolbar,
+.controls,
+.trail {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.toolbar,
+.login {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #dce4f2;
+  margin: 0 0 20px;
+}
+.toolbar small {
+  display: block;
+  color: #51617c;
+  margin-top: 4px;
+}
+.trail {
+  margin-left: auto;
+  color: #30497c;
+  gap: 7px;
+}
+.desk select,
+.desk input,
+.desk textarea {
+  appearance: auto;
+  position: static;
+  width: auto;
+  height: auto;
+  background: white;
+  font: inherit;
+  color: #1c3356;
+  opacity: 1;
+  border: 1px solid #ced9ed;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.desk input,
+.desk textarea,
+.desk label,
+.entry,
+.login {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.login {
+  max-width: 440px;
+  margin: 40px auto;
+  gap: 20px;
+}
+.controls {
+  align-items: flex-end;
+}
+.controls label {
+  width: auto;
+}
+.notice,
+.event {
+  padding: 12px;
+  background: #e6efff;
+  color: #274071;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.danger {
+  color: #be2948;
+  padding: 10px;
+}
+@media (max-width: 680px) {
+  .toolbar {
+    padding: 12px;
+    justify-content: space-between;
+    gap: 14px 5px;
+  }
+  .toolbar .trail {
+    margin: 0;
+    font-size: 12px;
+  }
+  .toolbar .primary,
+  .toolbar select {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .toolbar small {
+    font-size: 11px;
+  }
+  .toolbar strong {
+    font-size: 13px;
+  }
+  .controls label {
+    width: 100%;
+  }
+}
