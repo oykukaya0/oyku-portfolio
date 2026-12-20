@@ -39,6 +39,7 @@ async function start() {
   throw Error("Startup failed");
 }
 module.exports = async (req, res) => {
+  const startTime=Date.now();
   res.setHeader("Cache-Control", "private, no-store");
   try {
     const route = String(req.query.route || "");
@@ -74,7 +75,9 @@ module.exports = async (req, res) => {
     const cookies = reply.headers.getSetCookie();
     if (cookies.length) res.setHeader("Set-Cookie", cookies);
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.status(reply.status).end(await reply.text());
+    const output=await reply.text();
+    require("../telemetry.cjs").record(req,res,startTime,route,reply.status);
+    res.status(reply.status).end(output);
   } catch (err) {
     pending = null;
     console.error(err.message);
