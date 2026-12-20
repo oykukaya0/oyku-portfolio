@@ -16,3 +16,5 @@ fs.mkdirSync("engine",{recursive:true});
 execFileSync("curl",["-fsSL","--retry","3","https://github.com/oykukaya0/LogScope/releases/download/cloud-2/engine.tar.gz","-o","engine.tar.gz"]);
 if(crypto.createHash("sha256").update(fs.readFileSync("engine.tar.gz")).digest("hex")!=="c7373d4b89af932b2d0df04737076b2caa9c6f523e298898dffd985fe9a3c8f4")throw Error("Invalid LogScope checksum");
 execFileSync("tar",["-xzf","engine.tar.gz","-C","engine"]);
+
+fs.copyFileSync("runtime/session.key","engine/session.key");

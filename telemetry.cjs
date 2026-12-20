@@ -2,7 +2,7 @@
 const crypto=require('node:crypto');
 const fs=require('node:fs');
 function sign(value){
- return crypto.createHmac('sha256',fs.readFileSync('runtime/session.key')).update('scope:'+value).digest('base64url');
+ return crypto.createHmac('sha256',fs.readFileSync(fs.existsSync('engine/session.key')?'engine/session.key':'runtime/session.key')).update('scope:'+value).digest('base64url');
 }
 function read(req){
  const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('ls_history='))?.slice(11);
