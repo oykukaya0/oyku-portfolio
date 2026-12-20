@@ -34,3 +34,10 @@
 #projeler .engineering{line-height:1.5}
 @media(max-width:850px){#projeler article>p{min-height:0}#projeler .cover{height:216px}.sample{width:90%;padding:15px 16px}.samplehead{font-size:15px;margin-bottom:9px}.samplehead select{font-size:13px}.switcher button{padding:9px 7px;font-size:12px}.permissions div{padding:8px 0}.steps li{margin:9px 0}#projeler .bars{height:88px}}
 @media(max-width:365px){.sample{width:95%;padding:14px 10px}.samplehead{font-size:14px}.steps li{font-size:13px}.switcher button{padding:9px 5px}}
+
+@media(min-width:851px){
+ #projeler #campus{grid-column:1/-1;display:grid;grid-template-columns:40% 1fr;column-gap:34px}
+ #campus .cover{grid-row:1/7;height:calc(100% + 60px);margin:-30px 0 -30px -30px;align-items:center}
+ #campus .sample{height:auto;border-radius:16px}
+ #campus .engineering{margin-top:0}
+}

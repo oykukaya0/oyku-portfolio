@@ -70,6 +70,7 @@ async function load(){
  const args=new URLSearchParams({demo,minutes:$('minutes').value,service:$('service').value,...filter});
  try{
   const r=await fetch((cloud?'/api/scope?':'/api/panel?')+args,{cache:'no-store'});
+  if(!cloud&&r.status===401){if(!$('login').open)$('login').showModal();return;}
   if(!r.ok)throw Error();
   const data=await r.json();
   if(seq===sequence){$('err').textContent='';render(data)}
@@ -89,4 +90,23 @@ $('search').oninput=table;
 $('current').onclick=$('service').onchange=()=>{filter=null;load()};
 $('mode').onchange=()=>{$('service').value=$('search').value='';filter=null;load()};
 $('minutes').onchange=load;
-load();setInterval(()=>{if(!document.hidden)load()},cloud?15000:5000);
+if(!cloud){
+ let socket,timer;
+ function listen(){
+  if(socket&&socket.readyState<2)return;
+  socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/updates');
+  socket.onmessage=()=>{if($('mode').value==='false'){clearTimeout(timer);timer=setTimeout(load,180)}};
+  socket.onclose=()=>setTimeout(()=>{if(!$('login').open)listen()},7000);
+ }
+ $('auth').onsubmit=async e=>{
+  e.preventDefault();
+  const r=await fetch('/api/login',{method:'POST',headers:{'X-Scope-Key':$('password').value}});
+  $('password').value='';
+  if(!r.ok){$('loginStatus').textContent='Giriş yapılamadı.';return}
+  $('login').close();listen();load();
+ };
+ listen();
+}
+if(cloud)fetch('/api/info',{cache:'no-store'}).catch(()=>{}).finally(load);
+else load();
+setInterval(()=>{if(!document.hidden)load()},cloud?15000:5000);
